@@ -1,0 +1,25 @@
+{
+  "name": "GTA: Görevimiz Temel Atma — Trigonometri",
+  "short_name": "GTA: Trig",
+  "description": "11. ve 12. Sınıf AYT Matematik Trigonometri tam kapsamlı öğrenme ve soru çözme oyunu.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0714",
+  "theme_color": "#0b0714",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

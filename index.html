@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0714" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GTA: Trig" />
+  <title>GTA: Görevimiz Temel Atma — Trigonometri</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ÜST HUD BARI -->
+    <header class="hud-bar">
+      <div class="brand-wrap">
+        <img src="logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-sub">GÖREVİMİZ TEMEL ATMA • AYT</div>
+          <h1 class="brand-title">GTA: <span>TRİGONOMETRİ</span></h1>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span>VICE $</span>
+          <strong id="hudCash">$0</strong>
+        </div>
+        <div class="stat-pill gold">
+          <span>ARANMA</span>
+          <strong id="hudStars">0 / 45 ★</strong>
+        </div>
+        <div class="stat-pill cyan">
+          <span>RÜTBE</span>
+          <strong id="hudRank">Çaylak</strong>
+        </div>
+        <button id="btnAudio" class="icon-btn" title="Synthwave Müzik & Ses Efektleri">🔇</button>
+      </div>
+    </header>
+
+    <!-- ANA SEKMELER -->
+    <nav class="main-nav" aria-label="Ana Menü">
+      <button class="nav-btn active" data-view="map">🌴 Leonida Haritası</button>
+      <button class="nav-btn" data-view="cheatsheet">📜 Kavram Haritası</button>
+      <button class="nav-btn" data-view="lab">🧭 Birim Çember Lab</button>
+      <button class="nav-btn" data-view="raid">🚨 Büyük Baskın</button>
+    </nav>
+
+    <!-- ==========================================
+         1. GÖRÜNÜM: LEONİDA HARİTASI & GÖREVLER
+         ========================================== -->
+    <section class="view active" id="view-map">
+      <div class="story-banner">
+        <div class="story-content">
+          <div class="avatar-pair" aria-hidden="true">
+            <span class="avatar-chip pink">L</span>
+            <span class="avatar-chip cyan">J</span>
+          </div>
+          <div>
+            <span class="story-badge">LEONİDA OPERASYON MERKEZİ</span>
+            <p class="story-text">
+              <strong>Lucia &amp; Jason:</strong> "9 bölgedeki tüm trigonometri şifrelerini kır!
+              İlk 6 görev <strong>11. Sınıf (Trigonometri-1)</strong>, son 3 görev <strong>12. Sınıf (Trigonometri-2)</strong> müfredatıdır."
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-card">
+        <div class="map-card-head">
+          <span>🗺 İNTERAKTİF LEONİDA GÖREV HARİTASI (Bölgeye Dokun)</span>
+          <span class="progress-text" id="overallProgressText">%0 Hakimiyet (0/45 ★)</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="overallProgressBar" style="width: 0%"></div>
+        </div>
+        <div class="svg-map-holder" id="leonidaSvgMap"></div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-chip active" data-grade="all">Tümü (9 Görev)</button>
+        <button class="filter-chip" data-grade="11">11. Sınıf • Trig-1 (Görev 1–6)</button>
+        <button class="filter-chip" data-grade="12">12. Sınıf • Trig-2 (Görev 7–9)</button>
+      </div>
+
+      <div class="missions-grid" id="missionsGrid"></div>
+
+      <div class="footer-actions">
+        <button class="btn-ghost danger" id="btnResetProgress">🗑 İlerlemeyi Sıfırla</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. GÖRÜNÜM: GÖREV DETAY (BRİFİNG + SORULAR)
+         ========================================== -->
+    <section class="view" id="view-mission">
+      <div class="mission-topbar">
+        <button class="btn-ghost" id="btnBackToMap">← Haritaya Dön</button>
+        <div class="mission-phase-tabs">
+          <button class="phase-btn active" id="tabBriefing">📘 1. İstihbarat (Konu &amp; Kurallar)</button>
+          <button class="phase-btn" id="tabQuiz">🔫 2. Saha Operasyonu (Sorular)</button>
+        </div>
+      </div>
+
+      <div class="mission-hero" id="missionHeaderBox"></div>
+
+      <!-- FAZ 1: KONU ANLATIMI -->
+      <div class="mission-pane active" id="missionBriefingPane">
+        <div class="visual-box" id="missionVisualBox"></div>
+        <div class="rules-grid" id="missionRulesContainer"></div>
+        <div class="traps-box" id="missionTrapsBox"></div>
+        <div class="cta-center">
+          <button class="btn-neon" id="btnStartOperation">🔫 İstihbarat Tamam — Sorulara Geç!</button>
+        </div>
+      </div>
+
+      <!-- FAZ 2: SORU ÇÖZME -->
+      <div class="mission-pane" id="missionQuizPane">
+        <div class="quiz-hud">
+          <span id="quizCounter">Soru 1 / 4</span>
+          <span class="combo-badge" id="quizCombo">Kombo x1</span>
+          <span id="quizScoreText">Doğru: 0</span>
+        </div>
+        <div class="quiz-card" id="quizCard"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         3. GÖRÜNÜM: TEK SAYFA KAVRAM HARİTASI
+         ========================================== -->
+    <section class="view" id="view-cheatsheet">
+      <div class="cheatsheet-controls">
+        <h2>📜 AYT Trigonometri — Tek Sayfa Master Kavram Haritası</h2>
+        <p>11. ve 12. sınıf tüm formüller, özdeşlikler, indirgeme kuralları, teoremler ve denklem çözümleri tek ekranda.</p>
+        <input type="search" id="csSearch" class="cs-search" placeholder="Formül veya kural ara... (örn: yarım açı, esas ölçü, arccos, kosinüs)" />
+        <div class="filter-bar" style="margin-top: 12px; margin-bottom: 0;">
+          <button class="cs-filter active" data-csgrade="all">Tüm Müfredat</button>
+          <button class="cs-filter" data-csgrade="11">11. Sınıf (Trig-1)</button>
+          <button class="cs-filter" data-csgrade="12">12. Sınıf (Trig-2)</button>
+        </div>
+      </div>
+
+      <!-- HIZLI TABLOLAR: ÖZEL AÇILAR & 4 BÖLGE İŞARETLERİ -->
+      <div class="quick-tables-grid">
+        <div class="table-card">
+          <h3>📐 Özel Açıların Trigonometrik Değerleri</h3>
+          <div class="table-scroll">
+            <table class="gta-table">
+              <thead>
+                <tr>
+                  <th>Açı</th>
+                  <th>0° (0)</th>
+                  <th>30° (π/6)</th>
+                  <th>45° (π/4)</th>
+                  <th>60° (π/3)</th>
+                  <th>90° (π/2)</th>
+                  <th>180° (π)</th>
+                  <th>270° (3π/2)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>sin</th>
+                  <td>0</td><td>1/2</td><td>√2/2</td><td>√3/2</td><td>1</td><td>0</td><td>−1</td>
+                </tr>
+                <tr>
+                  <th>cos</th>
+                  <td>1</td><td>√3/2</td><td>√2/2</td><td>1/2</td><td>0</td><td>−1</td><td>0</td>
+                </tr>
+                <tr>
+                  <th>tan</th>
+                  <td>0</td><td>√3/3</td><td>1</td><td>√3</td><td>Tanımsız</td><td>0</td><td>Tanımsız</td>
+                </tr>
+                <tr>
+                  <th>cot</th>
+                  <td>Tanımsız</td><td>√3</td><td>1</td><td>√3/3</td><td>0</td><td>Tanımsız</td><td>0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <h3>🧭 Dört Bölge İşaret Tablosu (Bütün Sınıf Kara Tahtada Coşar)</h3>
+          <div class="table-scroll">
+            <table class="gta-table">
+              <thead>
+                <tr>
+                  <th>Bölge</th>
+                  <th>Aralık</th>
+                  <th>sin / csc</th>
+                  <th>cos / sec</th>
+                  <th>tan / cot</th>
+                  <th>İndirgeme</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>I. Bölge</th><td>0° – 90°</td>
+                  <td class="pos">+</td><td class="pos">+</td><td class="pos">+</td><td>α</td>
+                </tr>
+                <tr>
+                  <th>II. Bölge</th><td>90° – 180°</td>
+                  <td class="pos">+</td><td class="neg">−</td><td class="neg">−</td><td>180° − α</td>
+                </tr>
+                <tr>
+                  <th>III. Bölge</th><td>180° – 270°</td>
+                  <td class="neg">−</td><td class="neg">−</td><td class="pos">+</td><td>180° + α</td>
+                </tr>
+                <tr>
+                  <th>IV. Bölge</th><td>270° – 360°</td>
+                  <td class="neg">−</td><td class="pos">+</td><td class="neg">−</td><td>360° − α</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="cheatsheet-grid" id="cheatsheetGrid"></div>
+    </section>
+
+    <!-- ==========================================
+         4. GÖRÜNÜM: İNTERAKTİF BİRİM ÇEMBER LAB
+         ========================================== -->
+    <section class="view" id="view-lab">
+      <div class="lab-header">
+        <h2>🧭 İnteraktif Birim Çember Laboratuvarı</h2>
+        <p>Açıyı kaydır veya özel açılara dokun; sin, cos, tan eksenlerini ve bölge indirgemesini canlı gör.</p>
+      </div>
+
+      <div class="lab-layout">
+        <div class="lab-canvas-card">
+          <div class="unit-circle-wrap" id="unitCircleSvgWrap"></div>
+          <div class="slider-block">
+            <label for="angleSlider">Açı (θ): <strong id="sliderAngleVal">30°</strong></label>
+            <input type="range" id="angleSlider" min="0" max="360" step="1" value="30" />
+            <div class="preset-angles" id="presetAngles"></div>
+          </div>
+        </div>
+
+        <div class="lab-data-card">
+          <div class="lab-meta-grid">
+            <div class="lab-box">
+              <span>DERECE / RADYAN</span>
+              <strong id="labDegRad">30° / π/6</strong>
+            </div>
+            <div class="lab-box">
+              <span>BÖLGE &amp; İŞARET</span>
+              <strong id="labQuad">I. Bölge</strong>
+            </div>
+            <div class="lab-box full">
+              <span>İNDİRGEME EŞİTLİĞİ</span>
+              <strong id="labReduction">Dar açı</strong>
+            </div>
+          </div>
+
+          <div class="lab-trig-grid">
+            <div class="trig-readout pink">
+              <span>sin θ (Dikey / y)</span>
+              <strong id="valSin">1/2</strong>
+            </div>
+            <div class="trig-readout cyan">
+              <span>cos θ (Yatay / x)</span>
+              <strong id="valCos">√3/2</strong>
+            </div>
+            <div class="trig-readout gold">
+              <span>tan θ (x = 1 doğrusu)</span>
+              <strong id="valTan">√3/3</strong>
+            </div>
+            <div class="trig-readout purple">
+              <span>cot θ (y = 1 doğrusu)</span>
+              <strong id="valCot">√3</strong>
+            </div>
+            <div class="trig-readout cyan">
+              <span>sec θ = 1 / cos θ</span>
+              <strong id="valSec">1.155</strong>
+            </div>
+            <div class="trig-readout pink">
+              <span>csc θ = 1 / sin θ</span>
+              <strong id="valCsc">2.000</strong>
+            </div>
+          </div>
+
+          <div class="lab-note">
+            <strong>💡 Hızlı İpucu:</strong> Birim çemberde P noktasının <strong>x koordinatı cos θ</strong>,
+            <strong>y koordinatı sin θ</strong> değeridir. Daima <code>sin²θ + cos²θ = 1</code> sağlanır.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         5. GÖRÜNÜM: BÜYÜK BASKIN (KARMA DENEME)
+         ========================================== -->
+    <section class="view" id="view-raid">
+      <div class="raid-setup-card" id="raidSetup">
+        <span class="story-badge">ZAMANA KARŞI KARMA DENEME</span>
+        <h2>🚨 Leonida Büyük Baskın Modu</h2>
+        <p>Seçtiğin müfredattan rastgele karıştırılmış 10 AYT sorusunu süreye karşı çöz, maksimum Vice $ ve rekor kır!</p>
+
+        <div class="raid-options">
+          <button class="raid-choice" data-raid="11">
+            <strong>🌴 11. Sınıf Baskını</strong>
+            <span>Sadece Trigonometri-1 (Görev 1–6)</span>
+          </button>
+          <button class="raid-choice" data-raid="12">
+            <strong>⚡ 12. Sınıf Baskını</strong>
+            <span>Sadece Trigonometri-2 (Görev 7–9)</span>
+          </button>
+          <button class="raid-choice featured" data-raid="all">
+            <strong>🔥 Full AYT Karma Baskın</strong>
+            <span>11 + 12. Sınıf Tüm Müfredat Karışık</span>
+          </button>
+        </div>
+
+        <div class="raid-record" id="raidBestRecord"></div>
+      </div>
+
+      <div id="raidActiveBox" style="display: none;">
+        <div class="quiz-hud">
+          <span id="raidCounter">Soru 1 / 10</span>
+          <span class="combo-badge" id="raidTimer">⏱ 00:00</span>
+          <span id="raidScore">Doğru: 0</span>
+        </div>
+        <div class="quiz-card" id="raidQuizCard"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
